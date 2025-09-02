@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Brave Pink & Gren Hero Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Roboto:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="src/output.css">
+    <style>
+        .duotone {
+            filter: grayscale(100%) contrast(1.2) brightness(1);
+            mix-blend-mode: multiply;
+        }
+    </style>
+</head>
+
+<body class="bg-brave-pink min-h-screen flex flex-col items-center justify-center p-6 font-roboto">
+    <header class="text-center mb-6">
+        <h1 class="text-4xl md:text-6xl font-bold font-poppins text-green-hero uppercase tracking-wider">
+            Warga Jaga Warga
+        </h1>
+        <p class="text-green-hero mt-2 font-bold bg-yellow-brutal px-2 py-1 inline-block">
+            Ubah foto jadi Brave Pink & Green Hero
+        </p>
+    </header>
+    <main
+        class="w-full max-w-2xl bg-white border-4 border-black rounded-none shadow-[6px_6px_0px_#000] p-6 flex flex-col items-center gap-4">
+        <label for="upload"
+            class="cursor-pointer w-full text-center bg-green-hero text-white font-poppins font-bold py-4 border-4 border-black hover:bg-yellow-brutal hover:text-black transition">
+            📁 Upload Gambar
+        </label>
+        <input type="file" id="upload" accept="image/*" class="hidden" />
+        <div class="w-full h-80 bg-brave-pink border-4 border-black flex items-center justify-center overflow-hidden">
+            <canvas id="canvas" class="max-h-full"></canvas>
+        </div>
+        <button id="downloadBtn"
+            class="hidden bg-yellow-brutal text-black font-bold font-poppins border-4 border-black px-6 py-3 hover:bg-green-hero hover:text-white transition">
+            ⬇️ Download Hasil
+        </button>
+        <a href="https://www.instagram.com/dwibudifitriadi/" class="font-poppins">@dwibudifitriadi</a>
+    </main>
+
+    <script>
+        const upload = document.getElementById("upload");
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+        const downloadBtn = document.getElementById("downloadBtn");
+
+        upload.addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const img = new Image();
+            img.onload = () => {
+                canvas.width = img.width;
+                canvas.height = img.height;
+
+                ctx.drawImage(img, 0, 0);
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = imageData.data;
+                for (let i = 0; i < data.length; i += 4) {
+                    const avg = (data[i] + data[i + 1] + data[i + 2]) / 3;
+                    if (avg < 128) {
+                        data[i] = 21;
+                        data[i + 1] = 91;
+                        data[i + 2] = 49;
+                    } else {
+                        data[i] = 245;
+                        data[i + 1] = 141;
+                        data[i + 2] = 180;
+                    }
+                }
+
+                ctx.putImageData(imageData, 0, 0);
+                downloadBtn.classList.remove("hidden");
+            };
+            img.src = URL.createObjectURL(file);
+        });
+
+        downloadBtn.addEventListener("click", () => {
+            const link = document.createElement("a");
+            link.download = "Brave Pink & Green Hero.png";
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        });
+    </script>
+
+</body>
+
+</html>
